@@ -18,7 +18,7 @@ canvas {
     display: block;
 }
 
-/* BOTH TEXT LAYERS */
+// BOTH TEXT LAYERS
 #textOutline,
 #textOverlay {
     position: fixed;
@@ -26,7 +26,7 @@ canvas {
     left: 50%;
     transform: translateX(-50%);
 
-    font-size: 40px;
+    font-size: 30px;
     font-family: "ProjectRounded", sans-serif;
     font-weight: 700;
     text-align: center;
@@ -36,7 +36,7 @@ canvas {
     pointer-events: none;
 }
 
-/* WHITE OUTLINE LAYER */
+// WHITE OUTLINE LAYER 
 #textOutline {
     color: white;
 
