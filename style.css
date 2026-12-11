@@ -27,26 +27,26 @@
     pointer-events: none;
 }
 
-/* WHITE OUTLINE LAYER */
+/* HIDE THE OLD WHITE OUTLINE LAYER */
 #textOutline {
-    color: white;
-    text-shadow:
-        -3px -3px 0 white,
-         3px -3px 0 white,
-        -3px  3px 0 white,
-         3px  3px 0 white,
-         0px  4px 8px rgba(0,0,0,0.3);
-
-    z-index: 999998;
+    display: none;
 }
 
-/* GRADIENT TEXT LAYER */
+/* GRADIENT TEXT WITH WHITE OUTLINE */
 #textOverlay {
     background: linear-gradient(to top, #1ABAFF 0%, #71EAC6 100%);
     background-clip: text;
     -webkit-background-clip: text;
+
     color: transparent;
     -webkit-text-fill-color: transparent;
+
+    /* WHITE OUTLINE */
+    -webkit-text-stroke: 3px white;
+    paint-order: stroke fill;
+
+    /* SOFT SHADOW */
+    text-shadow: 0px 4px 8px rgba(0,0,0,0.3);
 
     z-index: 999999;
 }
