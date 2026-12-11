@@ -6,7 +6,7 @@
     font-display: swap;
 }
 
-/* BOTH TEXT LAYERS */
+/* SHARED SETTINGS FOR BOTH TEXT LAYERS */
 #textOutline,
 #textOverlay {
     position: fixed;
@@ -27,12 +27,25 @@
     pointer-events: none;
 }
 
-/* HIDE THE OLD WHITE OUTLINE LAYER */
+/* BACK LAYER - WHITE OUTER BORDER */
 #textOutline {
-    display: none;
+    color: white;
+
+    text-shadow:
+        -2px -2px 0 white,
+         0px -2px 0 white,
+         2px -2px 0 white,
+        -2px  0px 0 white,
+         2px  0px 0 white,
+        -2px  2px 0 white,
+         0px  2px 0 white,
+         2px  2px 0 white,
+         0px  4px 8px rgba(0,0,0,0.3);
+
+    z-index: 999998;
 }
 
-/* GRADIENT TEXT WITH WHITE OUTLINE */
+/* FRONT LAYER - COLOURED GRADIENT TEXT */
 #textOverlay {
     background: linear-gradient(to top, #1ABAFF 0%, #71EAC6 100%);
     background-clip: text;
@@ -41,12 +54,7 @@
     color: transparent;
     -webkit-text-fill-color: transparent;
 
-    /* WHITE OUTLINE */
-    -webkit-text-stroke: 2px white;
-    paint-order: stroke fill;
-
-    /* SOFT SHADOW */
-    text-shadow: 0px 4px 8px rgba(0,0,0,0.3);
+    text-shadow: none;
 
     z-index: 999999;
 }
