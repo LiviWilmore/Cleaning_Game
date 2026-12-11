@@ -23,15 +23,14 @@ const GOO_SPECULAR_INTENSITY = 1.0;
 const GOO_EDGE_SAMPLE = 0.65;
 
 
-// Width of the visual clean-side shoulder.
+// GOO RIM!
 const GOO_BEVEL_WIDTH = 1;
 
 
-// Strength of the normal bend.
+// BEVEL
 const GOO_BEVEL_STRENGTH = -0.7;
 
 
-// Clean-side bevel profile.
 const GOO_BEVEL_CLEAN_START = 0.15;
 const GOO_BEVEL_CLEAN_PEAK = 0.40;
 const GOO_BEVEL_CLEAN_END = 1.2;
@@ -161,15 +160,12 @@ const backgroundTexture =
         "textures/cloud_bg.jpg", );
 
 
-// Background images are normal colour images,
-// so they should use sRGB colour space.
 
 backgroundTexture.colorSpace =
     THREE.SRGBColorSpace;
 
 
-// Keep the background from being affected by
-// the scene's lighting or goo shader.
+//BkGROUND NO LIGHTING
 
 backgroundTexture.minFilter =
     THREE.LinearFilter;
@@ -183,8 +179,6 @@ backgroundTexture.wrapS =
 backgroundTexture.wrapT =
     THREE.ClampToEdgeWrapping;
 
-
-// Install the image as the scene background.
 
 scene.background =
     backgroundTexture;
@@ -369,7 +363,7 @@ if (
 }
 
 
-// HDRI / PMREM
+// HDRI + PMREM
 
 const pmremGenerator =
     new THREE.PMREMGenerator(
@@ -1342,18 +1336,6 @@ const material =
         envMapIntensity:
             1.25,
 
-        // ====================================================
-        // IMPORTANT
-        //
-        // We deliberately keep the material opaque.
-        //
-        // The goo translucency is created by blending the
-        // apple texture and goo colour inside the shader.
-        //
-        // This avoids the previous opacity/transmission
-        // problems while still allowing the apple texture
-        // to remain visible underneath the goo.
-        // ====================================================
 
         transparent:
             false,
@@ -1376,10 +1358,6 @@ const material =
 material.onBeforeCompile =
     (shader) => {
 
-
-        // ====================================================
-        // UNIFORMS
-        // ====================================================
 
         shader.uniforms.gooBaseColor = {
 
@@ -1506,10 +1484,6 @@ material.onBeforeCompile =
         material.userData.shader =
             shader;
 
-
-        // ====================================================
-        // VERTEX HEADER
-        // ====================================================
 
         shader.vertexShader = `
 
@@ -1653,9 +1627,7 @@ material.onBeforeCompile =
         ` + shader.vertexShader;
 
 
-        // ====================================================
-        // BEGIN VERTEX
-        // ====================================================
+    
 
         shader.vertexShader =
             shader.vertexShader.replace(
@@ -1761,16 +1733,6 @@ material.onBeforeCompile =
             );
 
 
-        // ====================================================
-        // FRAGMENT HEADER
-        //
-        // IMPORTANT:
-        //
-        // gooBaseColor is declared explicitly as GLSL.
-        //
-        // shader.uniforms alone does NOT declare the GLSL
-        // variable and was the cause of the previous error.
-        // ====================================================
 
         shader.fragmentShader = `
 
@@ -1924,22 +1886,7 @@ material.onBeforeCompile =
         ` + shader.fragmentShader;
 
 
-        // ====================================================
         // BASE COLOUR
-        //
-        // THIS IS THE IMPORTANT PART.
-        //
-        // Three.js first performs its normal map sampling:
-        //
-        //     #include <map_fragment>
-        //
-        // Therefore diffuseColor.rgb is the correctly sampled
-        // apple.png using the GLTF UV coordinates.
-        //
-        // We then blend the GREEN GOO OVER THAT TEXTURE.
-        //
-        // We do NOT replace the texture with a solid colour.
-        // ====================================================
 
         shader.fragmentShader =
             shader.fragmentShader.replace(
@@ -1950,21 +1897,17 @@ material.onBeforeCompile =
 
                 #include <map_fragment>
 
-
-                // =================================================
                 // ORIGINAL APPLE TEXTURE
-                // =================================================
 
                 vec3 gooCleanTextureColour =
                     diffuseColor.rgb;
 
 
-                // =================================================
+             
                 // CLEANING VALUE
                 //
                 // 0.0 = untouched
                 // 1.0 = heavily cleaned
-                // =================================================
 
                 float gooMapCleanAmount =
                     gooSampleCleaning(
@@ -1984,9 +1927,7 @@ material.onBeforeCompile =
                     );
 
 
-                // =================================================
                 // GOO EDGE
-                // =================================================
 
                 float gooBoundary =
                     smoothstep(
@@ -2017,17 +1958,12 @@ material.onBeforeCompile =
                         gooMapGradientLength
                     );
 
-
-                // =================================================
                 // GOO COLOUR
-                // =================================================
 
                 vec3 gooBaseColour =
                     gooBaseColor;
 
 
-                // Slightly deepen the green so the goo remains
-                // visible over bright parts of the apple.
                 gooBaseColour *=
                     0.97;
 
@@ -2058,7 +1994,7 @@ material.onBeforeCompile =
                     );
 
 
-                // Small green highlight around the cleaned edge.
+                // GREEN HIGHLIGHT
                 finalGooColour +=
 
                     vec3(
@@ -2072,18 +2008,7 @@ material.onBeforeCompile =
                     gooEdgeHighlight;
 
 
-                // =================================================
                 // THICK GOO OVERLAY
-                //
-                // This is intentionally NOT ordinary opacity.
-                //
-                // Instead, the apple texture contributes a
-                // significant amount of the final colour even
-                // underneath dirty goo.
-                //
-                // This gives the impression of seeing the apple
-                // through a translucent coloured substance.
-                // =================================================
 
                 const float GOO_TRANSPARENCY =
                     0.65;
@@ -2113,15 +2038,7 @@ material.onBeforeCompile =
                     gooThickness;
 
 
-                // =================================================
                 // COLOUR MIX
-                //
-                // Dirty:
-                //     apple texture + green goo
-                //
-                // Clean:
-                //     almost entirely apple texture
-                // =================================================
 
                 vec3 gooThroughTexture =
                     mix(
@@ -2134,13 +2051,8 @@ material.onBeforeCompile =
 
                     );
 
+                // CLEANING
 
-                // =================================================
-                // CLEAN TRANSITION
-                //
-                // This smoothly removes the goo as the user
-                // cleans the apple.
-                // =================================================
 
                 float cleanBlend =
                     smoothstep(
@@ -2162,13 +2074,8 @@ material.onBeforeCompile =
                     );
 
 
-                // =================================================
                 // KEEP SURFACE OPAQUE
-                //
-                // The visual translucency is produced by the
-                // colour blend above, not by material alpha.
-                // =================================================
-
+                
                 diffuseColor.a =
                     1.0;
 
@@ -2177,9 +2084,8 @@ material.onBeforeCompile =
             );
 
 
-        // ====================================================
         // CLEAN-SIDE NORMAL BEVEL
-        // ====================================================
+
 
         shader.fragmentShader =
             shader.fragmentShader.replace(
@@ -2630,18 +2536,14 @@ loader.load(
         );
 
 
-        // ------------------------------------------------
         // Build root-space cleaning volume.
-        // ------------------------------------------------
 
         buildCleaningVolumeBounds();
 
         createCleaningVolume();
 
 
-        // ------------------------------------------------
         // Apply material.
-        // ------------------------------------------------
 
         currentObject.traverse(
 
@@ -2683,10 +2585,7 @@ loader.load(
         objectChanging =
             false;
 
-
-        // ------------------------------------------------
         // PLAY DING WHEN NEW MODEL LOADS
-        // ------------------------------------------------
 
         dingSound.currentTime = 0;
 
@@ -2827,9 +2726,6 @@ window.addEventListener(
 );
 
 
-// ============================================================
-// POINTER DOWN
-// ============================================================
 
 window.addEventListener(
 
@@ -2848,9 +2744,6 @@ window.addEventListener(
 );
 
 
-// ============================================================
-// POINTER UP
-// ============================================================
 
 window.addEventListener(
 
@@ -2871,9 +2764,7 @@ window.addEventListener(
 );
 
 
-// ============================================================
 // MOUSE CLEANING
-// ============================================================
 
 window.addEventListener(
 
@@ -2944,9 +2835,7 @@ window.addEventListener(
 );
 
 
-// ============================================================
 // PROCESS RAYCAST HIT
-// ============================================================
 
 function addHitForCleaning(
     hit
@@ -2982,15 +2871,12 @@ function addHitForCleaning(
 
 }
 
-
-// ============================================================
 // WEBCAM + HANDPOSE
-// ============================================================
 
 async function setupHandTracking() {
 
     console.log(
-        "1. Requesting camera..."
+        "Camera?"
     );
 
 
@@ -3163,16 +3049,10 @@ async function setupHandTracking() {
 }
 
 
-// ============================================================
 // START HAND TRACKING
-// ============================================================
 
 setupHandTracking();
 
-
-// ============================================================
-// HAND RESULTS
-// ============================================================
 
 function gotHands(
     results
@@ -3292,10 +3172,7 @@ function gotHands(
 
 }
 
-
-// ============================================================
-// WRIST -> SCREEN
-// ============================================================
+// WRIST TO SCREEN
 
 function wristToScreen(
     wrist
@@ -3339,9 +3216,7 @@ function wristToScreen(
 }
 
 
-// ============================================================
 // RAYCAST FROM WRIST
-// ============================================================
 
 function raycastFromWrist(
     wrist
@@ -3385,9 +3260,7 @@ function raycastFromWrist(
 }
 
 
-// ============================================================
 // CLEAN PERCENTAGE
-// ============================================================
 
 function getCleanPercentage() {
 
